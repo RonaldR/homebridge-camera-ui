@@ -144,6 +144,10 @@ class UiServer extends HomebridgePluginUiServer {
         `${cameraName}: Stream command: ${streams[cameraName].ffmpegPath} ${spawnOptions.toString().replace(/,/g, ' ')}`
       );
 
+      // /cameras replaces streams[cameraName], the exit event still needs to know if this stream was stopped
+      const session = streams[cameraName];
+      session.stopped = false;
+
       streams[cameraName].stream = child_process.spawn(streams[cameraName].ffmpegPath, spawnOptions, {
         env: process.env,
       });
@@ -165,7 +169,8 @@ class UiServer extends HomebridgePluginUiServer {
       streams[cameraName].stream.on('exit', (code, signal) => {
         streams[cameraName].stream = false;
 
-        if (code === 1) {
+        // FFmpeg uses several exit codes for errors, but also exits with a non-zero code when it is stopped
+        if (code && !session.stopped) {
           errors.unshift(`RTSP stream exited with error! (${signal})`);
           reject(new RequestError(`${cameraName}: ${errors.join(' - ')}`));
         } else {
@@ -185,6 +190,7 @@ class UiServer extends HomebridgePluginUiServer {
 
     if (streams[cameraName] && streams[cameraName].stream) {
       console.log(`${cameraName}: Stopping stream..`);
+      streams[cameraName].stopped = true;
       streams[cameraName].stream.kill();
     }
 

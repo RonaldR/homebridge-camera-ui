@@ -35,7 +35,8 @@ export default class RecordingDelegate {
 
     const hksvSource = this.accessory.context.config.hksvConfig?.source;
     const videoConfig = cameraUtils.generateVideoConfig(this.accessory.context.config.videoConfig);
-    const controller = this.cameraUi?.cameraController.get(this.accessory.displayName);
+    // cached accessories can get requests while camera.ui is still starting
+    const controller = this.cameraUi?.cameraController?.get(this.accessory.displayName);
 
     let prebufferInput = false;
 
@@ -312,7 +313,7 @@ export default class RecordingDelegate {
         );
       } else if (fragments.length > 0) {
         this.log.debug('Recording completed (HSV)', this.accessory.displayName);
-        this.cameraUi.eventController.triggerEvent(
+        this.cameraUi.eventController?.triggerEvent(
           'HSV',
           this.accessory.displayName,
           true,

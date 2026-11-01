@@ -54,6 +54,8 @@ Coming from `homebridge-camera-ui`? Uninstall it first and switch off "Remove pl
   - [Defaults](#defaults)
   - [Example Config (minimal)](#example-config-minimal)
   - [Without camera.ui (HomeKit only)](#without-cameraui-homekit-only)
+  - [FFmpeg](#ffmpeg)
+    - [Hardware acceleration](#hardware-acceleration)
   - [Usage](#usage)
     - [Dashboard](#dashboard)
     - [Cameras](#cameras)
@@ -130,6 +132,31 @@ Not available without camera.ui: the interface, notifications, recordings on dis
   "cameras": [...]
 }
 ```
+
+## FFmpeg
+
+FFmpeg is included through [ffmpeg-for-homebridge](https://github.com/homebridge/ffmpeg-for-homebridge), so you don't have to install it yourself. To use your own FFmpeg, set `options.videoProcessor` (Video Processor in the plugin settings). If it can't be found, the included FFmpeg is used instead.
+
+The included FFmpeg is available for:
+
+- Linux (x86_64, armv7l, aarch64)
+- FreeBSD (x86_64)
+- macOS 15 or newer (x86_64, arm64)
+- Windows 10 or newer (x86_64)
+
+**Raspberry Pi 5:** not supported by `ffmpeg-for-homebridge`. Use your own FFmpeg instead. For audio it needs `libfdk_aac` (the default audio codec), which many FFmpeg packages of Linux distributions don't include.
+
+**Socket Timeout (`stimeout`):** only works with RTSP and HTTP sources. Set it to 0 for other sources like local files or RTMP. Cameras added through the camera.ui interface use 10 by default.
+
+### Hardware acceleration
+
+If you transcode the video, you can set `vcodec` to a hardware encoder: in `videoConfig` for live streams and in `hksvConfig` for HSV recordings. Options for the encoder can be set with `encoderOptions`. The included FFmpeg supports:
+
+- macOS: `h264_videotoolbox`
+- Raspberry Pi 4: `h264_v4l2m2m`
+- Windows with an Intel GPU: `h264_qsv`
+
+For other hardware acceleration, like Intel Quick Sync or VAAPI on Linux, you need your own FFmpeg, for example the one from [Jellyfin](https://repo.jellyfin.org/?path=/ffmpeg). In Docker the graphics device also has to be available in the container.
 
 ## Usage
 
@@ -312,7 +339,7 @@ This plugin has been verified to work with the following apps/systems:
 - macOS Catalina 10.15
 - Apple Home
 - All 3rd party apps like Elgato Eve etc
-- Homebridge >= v2.0.0
+- Homebridge v1.11 or v2
 - Node >= 22
 
 ### What you need for HomeKit Secure Video

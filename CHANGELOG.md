@@ -1,6 +1,17 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+# v6.0.3 - 2026-11-01
+
+## Bugfixes
+- Fixed a crash (`Cannot read properties of null (reading 'get')`) when HomeKit requests a snapshot, live stream or HSV recording while camera.ui is still starting
+- If the configured video processor is not in the PATH (e.g. `ffmpeg`), the included FFmpeg is used instead of crashing Homebridge
+- The camera preview in the plugin settings now shows an error if FFmpeg fails, e.g. if the camera is offline, instead of staying empty
+
+## Other Changes
+- Added the FFmpeg requirements and hardware acceleration to the README
+- Added `h264_v4l2m2m` to the video codec suggestions and clarified the Socket Timeout setting in the plugin settings
+
 # v6.0.2 - 2026-11-01
 
 ## Bugfixes

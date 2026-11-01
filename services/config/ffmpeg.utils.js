@@ -5,8 +5,18 @@ import fs from 'fs-extra';
 import path from 'path';
 
 // the video processor is saved to config.json, so it can point to the ffmpeg of an uninstalled plugin
-export const isMissingVideoProcessor = (videoProcessor) =>
-  Boolean(videoProcessor && path.isAbsolute(videoProcessor) && !fs.existsSync(videoProcessor));
+export const isMissingVideoProcessor = (videoProcessor) => {
+  if (!videoProcessor) {
+    return false;
+  }
+
+  if (path.isAbsolute(videoProcessor)) {
+    return !fs.existsSync(videoProcessor);
+  }
+
+  // searched in the PATH, running it is the only reliable check on all platforms
+  return spawnSync(videoProcessor, ['-version'], { stdio: 'ignore', timeout: 5000 }).error?.code === 'ENOENT';
+};
 
 // camera.ui only replaces -stimeout (removed in FFmpeg 5) by -timeout if it can parse the FFmpeg version, which
 // fails for e.g. "8.0-homebridge-linux-x86_64" of the included FFmpeg, "n8.0.1" or "N-120000-gabcdef"

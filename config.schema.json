@@ -423,7 +423,7 @@
                 "type": "string",
                 "placeholder": "copy",
                 "typeahead": {
-                  "source": ["libx264", "h264_omx", "h264_videotoolbox", "copy"]
+                  "source": ["libx264", "h264_omx", "h264_videotoolbox", "h264_v4l2m2m", "copy"]
                 },
                 "description": "Set the codec used for encoding video for HKSV, must be H.264-based. You can change to a hardware accelerated video codec with this option, if one is available (-vcodec)."
               },
@@ -569,7 +569,7 @@
                 "type": "string",
                 "default": "copy",
                 "typeahead": {
-                  "source": ["libx264", "h264_omx", "h264_videotoolbox", "copy"]
+                  "source": ["libx264", "h264_omx", "h264_videotoolbox", "h264_v4l2m2m", "copy"]
                 },
                 "description": "Set the codec used for encoding video sent to HomeKit, must be H.264-based. You can change to a hardware accelerated video codec with this option, if one is available (-vcodec)."
               },
@@ -593,7 +593,7 @@
               "stimeout": {
                 "title": "Socket Timeout",
                 "type": "number",
-                "description": "Socket TCP I/O timeout in seconds. If you have problems with hanging FFmpeg processes in the background, you can enter any value here to stop the process automatically after the entered time, if no response comes (-stimeout).",
+                "description": "Socket TCP I/O timeout in seconds. If you have problems with hanging FFmpeg processes in the background, you can enter any value here to stop the process automatically after the entered time, if no response comes (-timeout, or -stimeout before FFmpeg v5). Only works with RTSP and HTTP sources, leave it empty or set it to 0 for other sources like local files or RTMP.",
                 "minimum": 0,
                 "maximum": 60
               },
