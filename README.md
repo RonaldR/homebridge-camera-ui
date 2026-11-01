@@ -1,12 +1,8 @@
-<p align="center">
-    <img src="https://github.com/RonaldR/homebridge-camera-ui/blob/master/images/logo_hb.png" width="120">
-</p>
-
 # homebridge-camera-ui-v2
 
-## Forked from https://github.com/seydx/homebridge-camera-ui
+## Compatible with Homebridge v2 and more fixes
 
-### Made compatible with Homebridge v2
+### Forked from https://github.com/seydx/homebridge-camera-ui
 
 [![npm](https://img.shields.io/npm/v/homebridge-camera-ui-v2.svg?style=flat-square)](https://www.npmjs.com/package/homebridge-camera-ui-v2)
 [![npm](https://img.shields.io/npm/dt/homebridge-camera-ui-v2.svg?style=flat-square)](https://www.npmjs.com/package/homebridge-camera-ui-v2)

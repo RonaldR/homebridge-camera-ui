@@ -8,6 +8,8 @@ import ffmpegPath from 'ffmpeg-for-homebridge';
 import * as cameraUtils from 'camera.ui/src/controller/camera/utils/camera.utils.js';
 import { defaultVideoProcess } from 'camera.ui/src/services/config/config.defaults.js';
 
+import { isMissingVideoProcessor, normalizeFFmpegVersion } from '../services/config/ffmpeg.utils.js';
+
 let streams = {};
 
 class UiServer extends HomebridgePluginUiServer {
@@ -71,10 +73,11 @@ class UiServer extends HomebridgePluginUiServer {
           let cameraHeight = videoConfig.maxHeight;
           let cameraWidth = videoConfig.maxWidth;
           let rate = videoConfig.maxFPS >= 20 ? videoConfig.maxFPS : 20;
-          let videoProcessor =
-            cameraUI.options && cameraUI.options.videoProcessor
-              ? cameraUI.options.videoProcessor
-              : ffmpegPath || defaultVideoProcess;
+          let videoProcessor = cameraUI.options && cameraUI.options.videoProcessor;
+
+          if (!videoProcessor || isMissingVideoProcessor(videoProcessor)) {
+            videoProcessor = ffmpegPath || defaultVideoProcess;
+          }
 
           await this.probe(camera.name, videoProcessor, camera.videoConfig.source);
 
@@ -153,6 +156,12 @@ class UiServer extends HomebridgePluginUiServer {
 
       streams[cameraName].stream.stderr.on('data', (data) => errors.push(data));
 
+      // e.g. the video processor can not be found, no exit event follows and without a listener the process crashes
+      streams[cameraName].stream.on('error', (error) => {
+        streams[cameraName].stream = false;
+        reject(new RequestError(`${cameraName}: ${error.message}`));
+      });
+
       streams[cameraName].stream.on('exit', (code, signal) => {
         streams[cameraName].stream = false;
 
@@ -208,7 +217,7 @@ class UiServer extends HomebridgePluginUiServer {
 
       stderr.on('line', (line) => {
         if (lines === 0) {
-          this.codecs.ffmpegVersion = line.split(' ')[2];
+          this.codecs.ffmpegVersion = normalizeFFmpegVersion(line.split(' ')[2]);
         }
 
         const bitrateLine = line.includes('start: ') && line.includes('bitrate: ') ? line.split('bitrate: ')[1] : false;
@@ -232,6 +241,15 @@ class UiServer extends HomebridgePluginUiServer {
         }
 
         lines++;
+      });
+
+      // e.g. the video processor can not be found, no exit event follows and without a listener the process crashes
+      cp.on('error', (error) => {
+        console.warn(`${cameraName}: Can not probe stream: ${error.message}`);
+
+        cp = null;
+
+        resolve(this.codecs);
       });
 
       cp.on('exit', () => {

@@ -488,7 +488,10 @@ export default class CameraDelegate {
       const videoConfig = cameraUtils.generateVideoConfig(this.accessory.context.config.videoConfig);
 
       let ffmpegInput = cameraUtils.generateInputSource(videoConfig).split(/\s+/);
-      ffmpegInput = cameraUtils.checkDeprecatedFFmpegArguments(controller?.media?.codecs?.ffmpegVersion, ffmpegInput);
+      ffmpegInput = cameraUtils.checkDeprecatedFFmpegArguments(
+        controller?.media?.codecs?.ffmpegVersion || this.config.ffmpegVersion,
+        ffmpegInput
+      );
 
       if (!(await this.pingCamera())) {
         // camera offline

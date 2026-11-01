@@ -2,11 +2,11 @@
 'use-strict';
 
 import ffmpegPath from 'ffmpeg-for-homebridge';
-import fs from 'fs-extra';
-import path from 'path';
 import { ConfigSetup } from 'camera.ui/src/services/config/config.defaults.js';
 
 import Logger from '../logger/logger.service.js';
+
+import { getFFmpegVersion, isMissingVideoProcessor } from './ffmpeg.utils.js';
 
 export default class Config {
   constructor(config = {}) {
@@ -16,8 +16,7 @@ export default class Config {
     const disableCameraUi = Boolean(config.disableCameraUi);
     let videoProcessor = config.options?.videoProcessor;
 
-    // the video processor is saved to config.json, so it can point to the ffmpeg of an uninstalled plugin
-    if (videoProcessor && path.isAbsolute(videoProcessor) && !fs.existsSync(videoProcessor)) {
+    if (isMissingVideoProcessor(videoProcessor)) {
       this.log.warn(`Video processor "${videoProcessor}" not found, using the included FFmpeg instead.`);
       videoProcessor = undefined;
     }
@@ -28,6 +27,11 @@ export default class Config {
       options: { ...config.options, videoProcessor: videoProcessor || ffmpegPath },
     });
     config.disableCameraUi = disableCameraUi;
+
+    if (disableCameraUi) {
+      config.ffmpegVersion = getFFmpegVersion(config.options.videoProcessor);
+    }
+
     config.cameras = config.cameras
       .map((camera) => {
         if (!camera.name) {

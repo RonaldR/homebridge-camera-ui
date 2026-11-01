@@ -14,6 +14,7 @@ import MotionSensor from './accessories/motion.js';
 import InterfaceSwitch from './accessories/switch.js';
 
 import Config from '../services/config/config.service.js';
+import { normalizeFFmpegVersion } from '../services/config/ffmpeg.utils.js';
 import Handler from './services/handler.service.js';
 import MotionPolling from './services/polling.service.js';
 
@@ -56,6 +57,31 @@ const throttleSystemWatcher = (Socket) => {
     }
 
     setTimeout(() => Socket.watchSystem(), SYSTEM_WATCH_INTERVAL);
+  };
+};
+
+// camera.ui reads the FFmpeg version while probing a camera, keep it parsable for its -stimeout check. Changing the
+// camera config instead would also change config.json, because camera.ui saves its config on every start.
+const normalizeProbedFFmpegVersion = (MediaService) => {
+  const probe = MediaService?.prototype?.probe;
+
+  if (typeof probe !== 'function') {
+    return;
+  }
+
+  MediaService.prototype.probe = function () {
+    let ffmpegVersion = normalizeFFmpegVersion(this.codecs.ffmpegVersion);
+
+    Object.defineProperty(this.codecs, 'ffmpegVersion', {
+      configurable: true,
+      enumerable: true,
+      get: () => ffmpegVersion,
+      set: (version) => {
+        ffmpegVersion = normalizeFFmpegVersion(version);
+      },
+    });
+
+    return probe.call(this);
   };
 };
 
@@ -171,6 +197,9 @@ export class HomebridgeCameraUI {
 
   async init() {
     if (this.cameraUi) {
+      // has to be done before camera.ui starts, which probes the cameras
+      normalizeProbedFFmpegVersion((await import('camera.ui/src/controller/camera/services/media.service.js')).default);
+
       await this.cameraUi.start();
 
       // imported after camera.ui has started, its modules need the camera.ui logger when they are loaded

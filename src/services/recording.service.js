@@ -40,7 +40,10 @@ export default class RecordingDelegate {
     let prebufferInput = false;
 
     let ffmpegInput = [...cameraUtils.generateInputSource(videoConfig, hksvSource).split(/\s+/)];
-    ffmpegInput = cameraUtils.checkDeprecatedFFmpegArguments(controller?.media?.codecs?.ffmpegVersion, ffmpegInput);
+    ffmpegInput = cameraUtils.checkDeprecatedFFmpegArguments(
+      controller?.media?.codecs?.ffmpegVersion || this.config.ffmpegVersion,
+      ffmpegInput
+    );
 
     if (this.accessory.context.config.prebuffering && controller?.prebuffer && !hksvSource) {
       if (hksvSource) {

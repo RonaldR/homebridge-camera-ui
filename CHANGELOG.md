@@ -1,6 +1,12 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+# v6.0.2 - 2026-11-01
+
+## Bugfixes
+- Cameras with a Socket Timeout (`stimeout`, cameras added through camera.ui use 10 by default) failed with `Unrecognized option 'stimeout'` on the included FFmpeg. `-stimeout` is now replaced by `-timeout` on FFmpeg v5 or newer, also with `disableCameraUi`
+- The plugin settings in the Homebridge UI no longer crash if the configured video processor does not exist
+
 # v6.0.1 - 2026-10-28
 
 ## Bugfixes
